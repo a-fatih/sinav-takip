@@ -1,6 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-
 export default function ExamCard({ sinav }) {
 return (
     <View style={styles.kart}>
@@ -11,17 +10,6 @@ return (
 }
 
 const styles = StyleSheet.create({
-ekran: {
-    flex: 1,                    
-    backgroundColor: '#F5F6FA',
-    paddingTop: 60,
-    paddingHorizontal: 16,
-},
-baslik: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    marginBottom: 16,
-},
 kart: {
     backgroundColor: 'white',
     padding: 16,
@@ -38,4 +26,3 @@ kartTarih: {
     marginTop: 4,
 },
 });
-
