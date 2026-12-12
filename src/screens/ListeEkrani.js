@@ -1,23 +1,21 @@
+import { useSinavlar } from '../context/SinavContext';
 import { StyleSheet, Text, View, FlatList, TouchableOpacity } from 'react-native';
 import ExamCard from '../components/ExamCard';
 
-const SINAVLAR = [
-{ id: '1', baslik: 'Matematik Vize', tarih: '2026-12-20' },
-{ id: '2', baslik: 'Fizik Quiz', tarih: '2026-12-22' },
-{ id: '3', baslik: 'Mobil Ödev', tarih: '2026-12-28' },
-];
+
 
 
 export default function ListeEkrani({ navigation }) {
+    const { sinavlar } = useSinavlar();
 return (
     <View style={styles.ekran}>
     <FlatList
-        data={SINAVLAR}
+        data={sinavlar}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => <ExamCard sinav={item} />}
     />
 
-      {/* Sağ alttaki yuvarlak + butonu */}
+
     <TouchableOpacity
         style={styles.ekleButonu}
         onPress={() => navigation.navigate('Ekle')}
@@ -35,12 +33,12 @@ ekran: {
     padding: 16,
 },
 ekleButonu: {
-    position: 'absolute', // diğer öğelerin üstünde, sabit konumda dur
+    position: 'absolute',
     right: 20,
     bottom: 20,
     width: 60,
     height: 60,
-    borderRadius: 30,     // genişliğin yarısı → tam yuvarlak
+    borderRadius: 45,     
     backgroundColor: '#4F46E5',
     alignItems: 'center',
     justifyContent: 'center',
