@@ -1,25 +1,24 @@
 import { createContext, useContext, useState, useEffect } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';   
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const SinavContext = createContext(null);
 
-
-const DEPO_ANAHTARI = 'sinavlar';
-
 export function SinavProvider({ children }) {
-
 const [sinavlar, setSinavlar] = useState([]);
-
-
+const [dersler, setDersler] = useState([]);
 const [yuklendi, setYuklendi] = useState(false);
-
 
 useEffect(() => {
     async function verileriOku() {
     try {
-        const kayitliYazi = await AsyncStorage.getItem(DEPO_ANAHTARI);
-        if (kayitliYazi !== null) {
-        setSinavlar(JSON.parse(kayitliYazi)); 
+        const kayitliSinavlar = await AsyncStorage.getItem('sinavlar');
+        if (kayitliSinavlar !== null) {
+        setSinavlar(JSON.parse(kayitliSinavlar));
+        }
+
+        const kayitliDersler = await AsyncStorage.getItem('dersler');
+        if (kayitliDersler !== null) {
+        setDersler(JSON.parse(kayitliDersler));
         }
     } catch (hata) {
         console.log('Veriler okunamadı:', hata);
@@ -28,14 +27,20 @@ useEffect(() => {
     }
     }
     verileriOku();
-}, []); 
+}, []);
 
 
 useEffect(() => {
     if (!yuklendi) return;
-    AsyncStorage.setItem(DEPO_ANAHTARI, JSON.stringify(sinavlar))
-    .catch((hata) => console.log('Veriler kaydedilemedi:', hata));
+    AsyncStorage.setItem('sinavlar', JSON.stringify(sinavlar))
+    .catch((hata) => console.log('Sınavlar kaydedilemedi:', hata));
 }, [sinavlar, yuklendi]);
+
+useEffect(() => {
+    if (!yuklendi) return;
+    AsyncStorage.setItem('dersler', JSON.stringify(dersler))
+    .catch((hata) => console.log('Dersler kaydedilemedi:', hata));
+}, [dersler, yuklendi]);
 
 function sinavEkle(baslik, tarih) {
     const yeniSinav = {
@@ -46,8 +51,16 @@ function sinavEkle(baslik, tarih) {
     setSinavlar([...sinavlar, yeniSinav]);
 }
 
+function dersEkle(ad) {
+    const yeniDers = {
+    id: Date.now().toString(),
+    ad: ad,
+    };
+    setDersler([...dersler, yeniDers]);
+}
+
 return (
-    <SinavContext.Provider value={{ sinavlar, sinavEkle, yuklendi }}>
+    <SinavContext.Provider value={{ sinavlar, sinavEkle, dersler, dersEkle, yuklendi }}>
     {children}
     </SinavContext.Provider>
 );
