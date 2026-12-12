@@ -7,11 +7,10 @@ import { tarihCevir } from '../utils/tarih';
 
 
 export default function ListeEkrani({ navigation }) {
-    const { sinavlar, dersBul } = useSinavlar();
-      // Önce tamamlanmamışlar, kendi içinde de tarihi en yakın olan üstte
+    const { sinavlar, dersBul, sinavGuncelle } = useSinavlar();
 const siraliSinavlar = [...sinavlar].sort((a, b) => {
     if (a.tamamlandi !== b.tamamlandi) {
-      return a.tamamlandi ? 1 : -1; // tamamlanan aşağı gitsin
+    return a.tamamlandi ? 1 : -1;
     }
     return (tarihCevir(a.tarih) ?? 0) - (tarihCevir(b.tarih) ?? 0);
 });
@@ -21,7 +20,13 @@ return (
         data={sinavlar}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
-        <ExamCard sinav={item} dersAdi={dersBul(item.dersId)?.ad ?? 'Ders yok'} />
+<ExamCard
+    sinav={item}
+    dersAdi={dersBul(item.dersId)?.ad ?? 'Ders yok'}
+    onTamamla={() => sinavGuncelle(item.id, { tamamlandi: !item.tamamlandi })}
+    onPress={() => navigation.navigate('Ekle', { sinavId: item.id })} 
+
+/>
 )}
         ListEmptyComponent={<Text style={styles.bosYazi}>Henüz sınav yok. + ile ekle.</Text>}
     />

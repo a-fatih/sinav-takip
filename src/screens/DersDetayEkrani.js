@@ -5,7 +5,7 @@ import ExamCard from '../components/ExamCard';
 export default function DersDetayEkrani({ route, navigation }) {
 
 const { dersId } = route.params;
-const { sinavlar, dersBul, dersSil } = useSinavlar();
+const { sinavlar, dersBul, dersSil, sinavGuncelle } = useSinavlar();
 const ders = dersBul(dersId);
 
 
@@ -38,8 +38,13 @@ return (
     <FlatList
         data={dersinSinavlari}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <ExamCard sinav={item} dersAdi={ders.ad} />}
-        ListEmptyComponent={<Text style={styles.bosYazi}>Bu derse ait sınav yok.</Text>}
+        renderItem={({ item }) => (
+    <ExamCard
+    sinav={item}
+    dersAdi={ders.ad}
+    onTamamla={() => sinavGuncelle(item.id, { tamamlandi: !item.tamamlandi })}
+    onPress={() => navigation.navigate('Ekle', { sinavId: item.id })}/>)}
+    ListEmptyComponent={<Text style={styles.bosYazi}>Bu derse ait sınav yok.</Text>}
     />
 
     <TouchableOpacity style={styles.silButonu} onPress={silmeyiOnayla}>

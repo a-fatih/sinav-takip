@@ -2,13 +2,19 @@ import { useSinavlar } from '../context/SinavContext';
 import { useState } from 'react';
 import { StyleSheet, Text, View, TextInput, TouchableOpacity } from 'react-native';
 import { tarihCevir } from '../utils/tarih';
+import { onayla } from '../utils/onayla';
 
-export default function EkleEkrani({ navigation }) {
-const { sinavEkle, dersler } = useSinavlar();
-const [baslik, setBaslik] = useState('');
-const [tarih, setTarih] = useState('');
+export default function EkleEkrani({ navigation, route }) {
+const { sinavEkle, sinavGuncelle, sinavSil, sinavlar, dersler } = useSinavlar();
+const sinavId = route.params?.sinavId;
+const mevcut = sinavlar.find((s) => s.id === sinavId);
+const [baslik, setBaslik] = useState(mevcut ? mevcut.baslik : '');
+const [tarih, setTarih] = useState(mevcut ? mevcut.tarih : '');
+const [dersId, setDersId] = useState(
+    mevcut ? mevcut.dersId : (dersler.length > 0 ? dersler[0].id : '')
+);
 const [hata, setHata] = useState('');
-const [dersId, setDersId] = useState(dersler.length > 0 ? dersler[0].id : '');
+
 
 function kaydet() {
     
@@ -27,9 +33,20 @@ function kaydet() {
     }
 
     
+        if (mevcut) {
+    sinavGuncelle(sinavId, { baslik: baslik.trim(), tarih: tarih.trim(), dersId: dersId });
+    } else {
     sinavEkle(baslik.trim(), tarih.trim(), dersId);
+    }
     navigation.goBack();
 }
+    function silmeyiOnayla() {
+    onayla('Sınavı sil', `"${mevcut.baslik}" silinecek. Emin misin?`, () => {
+    navigation.goBack();
+    sinavSil(sinavId);
+    });
+}
+
 
 return (
     <View style={styles.ekran}>
@@ -53,6 +70,8 @@ return (
             {ders.ad}
         </Text>
         </TouchableOpacity>
+
+        
     ))}
     </View>
     <Text style={styles.etiket}>Başlık</Text>
@@ -77,7 +96,14 @@ return (
     <TouchableOpacity style={styles.buton} onPress={kaydet}>
         <Text style={styles.butonYazi}>Kaydet</Text>
     </TouchableOpacity>
+
+    {mevcut && (
+    <TouchableOpacity style={styles.silButonu} onPress={silmeyiOnayla}>
+    <Text style={styles.silYazi}>Sınavı Sil</Text>
+    </TouchableOpacity>
+    )}
     </View>
+    
 );
 }
 
@@ -126,4 +152,10 @@ butonYazi: {
     fontSize: 16,
     fontWeight: '700',
 },
+silButonu: {
+    borderWidth: 1.5, borderColor: '#DC2626', borderRadius: 12,
+    padding: 14, alignItems: 'center', marginTop: 12,
+},
+silYazi: { color: '#DC2626', fontSize: 16, fontWeight: '600' },
+
 });

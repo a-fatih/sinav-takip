@@ -48,10 +48,9 @@ export default function App() {
         <Stack.Navigator>
           {/* headerShown: false → sekmelerin kendi başlığı var, ikinci başlık olmasın */}
           <Stack.Screen name="Ana" component={Sekmeler} options={{ headerShown: false }} />
-          <Stack.Screen name="Ekle" component={EkleEkrani} options={{ title: 'Yeni Sınav' }} />
+          <Stack.Screen name="Ekle" component={EkleEkrani} options={({ route }) => ({ title: route.params?.sinavId ? 'Sınavı Düzenle' : 'Yeni Sınav',})} />
           <Stack.Screen name="DersEkle" component={DersEkleEkrani} options={{ title: 'Yeni Ders' }} />
-          <Stack.Screen name="DersDetay" component={DersDetayEkrani} options={({ route }) => ({ title: route.params.dersAdi })}
-/>
+          <Stack.Screen name="DersDetay" component={DersDetayEkrani} options={({ route }) => ({ title: route.params.dersAdi })} />
         </Stack.Navigator>
         <StatusBar style="auto" />
       </NavigationContainer>

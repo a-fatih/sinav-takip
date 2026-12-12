@@ -69,8 +69,20 @@ function dersSil(id) {
     setSinavlar(sinavlar.filter((sinav) => sinav.dersId !== id));
 }
 
+function sinavGuncelle(id, degisiklikler) {
+    setSinavlar(
+        sinavlar.map((sinav) =>
+        sinav.id === id ? { ...sinav, ...degisiklikler } : sinav
+    )
+    );
+}
+
+function sinavSil(id) {
+    setSinavlar(sinavlar.filter((sinav) => sinav.id !== id));
+}
+
 return (
-    <SinavContext.Provider value={{ sinavlar, sinavEkle, dersler, dersEkle, dersBul, dersSil, yuklendi }}>
+    <SinavContext.Provider value={{ sinavlar, sinavEkle, sinavGuncelle, sinavSil, dersler, dersEkle, dersBul, dersSil, yuklendi }}>
     {children}
     </SinavContext.Provider>
 );
