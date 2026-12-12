@@ -1,12 +1,20 @@
 import { useSinavlar } from '../context/SinavContext';
 import { StyleSheet, Text, View, FlatList, TouchableOpacity } from 'react-native';
 import ExamCard from '../components/ExamCard';
+import { tarihCevir } from '../utils/tarih';
 
 
 
 
 export default function ListeEkrani({ navigation }) {
     const { sinavlar, dersBul } = useSinavlar();
+      // Önce tamamlanmamışlar, kendi içinde de tarihi en yakın olan üstte
+const siraliSinavlar = [...sinavlar].sort((a, b) => {
+    if (a.tamamlandi !== b.tamamlandi) {
+      return a.tamamlandi ? 1 : -1; // tamamlanan aşağı gitsin
+    }
+    return (tarihCevir(a.tarih) ?? 0) - (tarihCevir(b.tarih) ?? 0);
+});
 return (
     <View style={styles.ekran}>
     <FlatList
