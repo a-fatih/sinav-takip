@@ -1,6 +1,7 @@
 import { useSinavlar } from '../context/SinavContext';
 import { useState } from 'react';
 import { StyleSheet, Text, View, TextInput, TouchableOpacity } from 'react-native';
+import { tarihCevir } from '../utils/tarih';
 
 export default function EkleEkrani({ navigation }) {
 const { sinavEkle, dersler } = useSinavlar();
@@ -15,8 +16,8 @@ function kaydet() {
     setHata('Lütfen bir başlık yaz.');
     return; 
     }
-    if (tarih.trim() === '') {
-    setHata('Lütfen bir tarih yaz.');
+    if (tarihCevir(tarih.trim()) === null) {
+    setHata('Tarih geçersiz. GG.AA.YYYY şeklinde yaz (ör. 25.12.2026).');
     return;
     }
 
