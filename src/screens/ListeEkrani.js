@@ -13,6 +13,7 @@ return (
         data={sinavlar}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => <ExamCard sinav={item} />}
+        ListEmptyComponent={<Text style={styles.bosYazi}>Henüz sınav yok. + ile ekle.</Text>}
     />
 
 
@@ -47,5 +48,11 @@ ekleYazi: {
     color: 'white',
     fontSize: 32,
     lineHeight: 34,
+},
+bosYazi: {
+    textAlign: 'center',
+    color: 'gray',
+    marginTop: 40,
+    fontSize: 16,
 },
 });
