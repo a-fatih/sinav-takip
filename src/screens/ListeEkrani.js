@@ -6,13 +6,15 @@ import ExamCard from '../components/ExamCard';
 
 
 export default function ListeEkrani({ navigation }) {
-    const { sinavlar } = useSinavlar();
+    const { sinavlar, dersBul } = useSinavlar();
 return (
     <View style={styles.ekran}>
     <FlatList
         data={sinavlar}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <ExamCard sinav={item} />}
+        renderItem={({ item }) => (
+        <ExamCard sinav={item} dersAdi={dersBul(item.dersId)?.ad ?? 'Ders yok'} />
+)}
         ListEmptyComponent={<Text style={styles.bosYazi}>Henüz sınav yok. + ile ekle.</Text>}
     />
 

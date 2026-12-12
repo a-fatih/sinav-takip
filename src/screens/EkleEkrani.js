@@ -3,10 +3,11 @@ import { useState } from 'react';
 import { StyleSheet, Text, View, TextInput, TouchableOpacity } from 'react-native';
 
 export default function EkleEkrani({ navigation }) {
-const { sinavEkle } = useSinavlar();
+const { sinavEkle, dersler } = useSinavlar();
 const [baslik, setBaslik] = useState('');
 const [tarih, setTarih] = useState('');
 const [hata, setHata] = useState('');
+const [dersId, setDersId] = useState(dersler.length > 0 ? dersler[0].id : '');
 
 function kaydet() {
     
@@ -19,13 +20,40 @@ function kaydet() {
     return;
     }
 
+        if (dersId === '') {
+    setHata('Lütfen bir ders seç.');
+    return;
+    }
+
     
-    sinavEkle(baslik.trim(), tarih.trim());
+    sinavEkle(baslik.trim(), tarih.trim(), dersId);
     navigation.goBack();
 }
 
 return (
     <View style={styles.ekran}>
+        <Text style={styles.etiket}>Ders</Text>
+
+    {dersler.length === 0 && (
+    <TouchableOpacity onPress={() => navigation.navigate('DersEkle')}>
+        <Text style={styles.hata}>Önce bir ders eklemelisin. Eklemek için dokun →</Text>
+    </TouchableOpacity>
+    )}
+
+
+    <View style={styles.cipler}>
+    {dersler.map((ders) => (
+        <TouchableOpacity
+        key={ders.id}
+        onPress={() => setDersId(ders.id)}
+        style={[styles.cip, ders.id === dersId && styles.cipSecili]}
+        >
+        <Text style={[styles.cipYazi, ders.id === dersId && styles.cipYaziSecili]}>
+            {ders.ad}
+        </Text>
+        </TouchableOpacity>
+    ))}
+    </View>
     <Text style={styles.etiket}>Başlık</Text>
     <TextInput
         style={styles.input}
@@ -76,6 +104,15 @@ hata: {
     color: '#DC2626',
     marginTop: 16,
 },
+cipler: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+cip: {
+    borderWidth: 1.5, borderColor: '#4F46E5', borderRadius: 20,
+    paddingVertical: 8, paddingHorizontal: 14,
+},
+cipSecili: { backgroundColor: '#4F46E5' },
+cipYazi: { color: '#4F46E5', fontWeight: '600' },
+cipYaziSecili: { color: 'white' },
+
 buton: {
     backgroundColor: '#4F46E5',
     padding: 14,

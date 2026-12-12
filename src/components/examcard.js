@@ -1,8 +1,9 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-export default function ExamCard({ sinav }) {
+export default function ExamCard({ sinav, dersAdi }) {
 return (
     <View style={styles.kart}>
+    <Text style={styles.kartTarih}>{dersAdi} · {sinav.tarih}</Text>
     <Text style={styles.kartBaslik}>{sinav.baslik}</Text>
     <Text style={styles.kartTarih}>{sinav.tarih}</Text>
     </View>

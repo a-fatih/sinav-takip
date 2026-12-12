@@ -2,19 +2,25 @@ import { StyleSheet, Text, View, FlatList, TouchableOpacity } from 'react-native
 import { useSinavlar } from '../context/SinavContext';
 
 export default function DerslerEkrani({ navigation }) {
-const { dersler } = useSinavlar();
+const { dersler, sinavlar } = useSinavlar();
 
 return (
     <View style={styles.ekran}>
     <FlatList
         data={dersler}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-        <View style={styles.kart}>
-            <Text style={styles.dersAdi}>{item.ad}</Text>
-            {/* hoca yazılmışsa göster, boşsa hiçbir şey gösterme */}
-        </View>
-        )}
+renderItem={({ item }) => {
+    const sayi = sinavlar.filter((s) => s.dersId === item.id).length;
+    return (
+    <TouchableOpacity
+    style={styles.kart}
+    onPress={() => navigation.navigate('DersDetay', { dersId: item.id, dersAdi: item.ad })}
+    >
+    <Text style={styles.dersAdi}>{item.ad}</Text>
+    <Text style={styles.sayi}>{sayi} sınav</Text>
+    </TouchableOpacity>
+);
+}}
         ListEmptyComponent={<Text style={styles.bosYazi}>Henüz ders yok. + ile ekle.</Text>}
     />
 
@@ -39,4 +45,5 @@ ekleButonu: {
     backgroundColor: '#4F46E5', alignItems: 'center', justifyContent: 'center',
 },
 ekleYazi: { color: 'white', fontSize: 32, lineHeight: 34 },
+sayi: { fontSize: 14, color: 'gray', marginTop: 4 },
 });

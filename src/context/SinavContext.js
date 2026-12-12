@@ -42,11 +42,12 @@ useEffect(() => {
     .catch((hata) => console.log('Dersler kaydedilemedi:', hata));
 }, [dersler, yuklendi]);
 
-function sinavEkle(baslik, tarih) {
+function sinavEkle(baslik, tarih, dersId) {
     const yeniSinav = {
     id: Date.now().toString(),
     baslik: baslik,
     tarih: tarih,
+    dersId: dersId, 
     };
     setSinavlar([...sinavlar, yeniSinav]);
 }
@@ -59,8 +60,17 @@ function dersEkle(ad) {
     setDersler([...dersler, yeniDers]);
 }
 
+function dersBul(id) {
+    return dersler.find((ders) => ders.id === id);
+}
+
+function dersSil(id) {
+    setDersler(dersler.filter((ders) => ders.id !== id));
+    setSinavlar(sinavlar.filter((sinav) => sinav.dersId !== id));
+}
+
 return (
-    <SinavContext.Provider value={{ sinavlar, sinavEkle, dersler, dersEkle, yuklendi }}>
+    <SinavContext.Provider value={{ sinavlar, sinavEkle, dersler, dersEkle, dersBul, dersSil, yuklendi }}>
     {children}
     </SinavContext.Provider>
 );

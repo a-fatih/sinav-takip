@@ -3,7 +3,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
-
+import DersDetayEkrani from './src/screens/DersDetayEkrani';
 import ListeEkrani from './src/screens/ListeEkrani';
 import EkleEkrani from './src/screens/EkleEkrani';
 import DerslerEkrani from './src/screens/DerslerEkrani';
@@ -50,6 +50,8 @@ export default function App() {
           <Stack.Screen name="Ana" component={Sekmeler} options={{ headerShown: false }} />
           <Stack.Screen name="Ekle" component={EkleEkrani} options={{ title: 'Yeni Sınav' }} />
           <Stack.Screen name="DersEkle" component={DersEkleEkrani} options={{ title: 'Yeni Ders' }} />
+          <Stack.Screen name="DersDetay" component={DersDetayEkrani} options={({ route }) => ({ title: route.params.dersAdi })}
+/>
         </Stack.Navigator>
         <StatusBar style="auto" />
       </NavigationContainer>
