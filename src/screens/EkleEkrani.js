@@ -15,6 +15,21 @@ const [dersId, setDersId] = useState(
 );
 const [hata, setHata] = useState('');
 
+// Tarih yazılırken noktaları otomatik ekler: "25122026" → "25.12.2026"
+function tarihDegisti(yazi) {
+    // 1) Rakam olmayan her şeyi sil, en fazla 8 rakam al
+    const rakamlar = yazi.replace(/\D/g, '').slice(0, 8);
+
+    // 2) Rakam sayısına göre noktaları yerleştir
+    let sonuc = rakamlar;
+    if (rakamlar.length > 4) {
+    sonuc = rakamlar.slice(0, 2) + '.' + rakamlar.slice(2, 4) + '.' + rakamlar.slice(4);
+    } else if (rakamlar.length > 2) {
+    sonuc = rakamlar.slice(0, 2) + '.' + rakamlar.slice(2);
+    }
+
+    setTarih(sonuc);
+}
 
 function kaydet() {
     
@@ -83,13 +98,14 @@ return (
     />
 
     <Text style={styles.etiket}>Tarih</Text>
-    <TextInput
+        <TextInput
         style={styles.input}
         value={tarih}
-        onChangeText={setTarih}
+        onChangeText={tarihDegisti}    
         placeholder="GG.AA.YYYY"
+        keyboardType="number-pad"      
+        maxLength={10}                  
     />
-
     
     {hata !== '' && <Text style={styles.hata}>{hata}</Text>}
 

@@ -9,15 +9,18 @@ import { tarihCevir } from '../utils/tarih';
 export default function ListeEkrani({ navigation }) {
     const { sinavlar, dersBul, sinavGuncelle } = useSinavlar();
 const siraliSinavlar = [...sinavlar].sort((a, b) => {
-    if (a.tamamlandi !== b.tamamlandi) {
-    return a.tamamlandi ? 1 : -1;
+    const aTamam = !!a.tamamlandi;
+    const bTamam = !!b.tamamlandi;
+
+    if (aTamam !== bTamam) {
+      return aTamam ? 1 : -1; // tamamlanan aşağı gitsin
     }
     return (tarihCevir(a.tarih) ?? 0) - (tarihCevir(b.tarih) ?? 0);
 });
 return (
     <View style={styles.ekran}>
     <FlatList
-        data={sinavlar}
+        data={siraliSinavlar}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
 <ExamCard
