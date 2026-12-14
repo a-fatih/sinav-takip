@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { bildirimIzniIste, hatirlatmaKur, hatirlatmaIptal } from '../utils/bildirim';
 
 const SinavContext = createContext(null);
 
@@ -42,15 +43,10 @@ useEffect(() => {
     .catch((hata) => console.log('Dersler kaydedilemedi:', hata));
 }, [dersler, yuklendi]);
 
-function sinavEkle(baslik, tarih, dersId) {
-    const yeniSinav = {
-    id: Date.now().toString(),
-    baslik: baslik,
-    tarih: tarih,
-    dersId: dersId, 
-    };
-    setSinavlar([...sinavlar, yeniSinav]);
-}
+useEffect(() => {
+    bildirimIzniIste();
+}, []);
+
 
 function dersEkle(ad) {
     const yeniDers = {
@@ -64,21 +60,53 @@ function dersBul(id) {
     return dersler.find((ders) => ders.id === id);
 }
 
-function dersSil(id) {
-    setDersler(dersler.filter((ders) => ders.id !== id));
-    setSinavlar(sinavlar.filter((sinav) => sinav.dersId !== id));
+
+async function sinavEkle(baslik, tarih, dersId) {
+    const dersAdi = dersBul(dersId)?.ad ?? '';
+    const bildirimId = await hatirlatmaKur(baslik, dersAdi, tarih);
+
+    const yeniSinav = {
+    id: Date.now().toString(),
+    baslik: baslik,
+    tarih: tarih,
+    dersId: dersId,
+      bildirimId: bildirimId, // ← YENİ: hatırlatmanın kimliği
+    };
+    setSinavlar((onceki) => [...onceki, yeniSinav]);
 }
 
-function sinavGuncelle(id, degisiklikler) {
-    setSinavlar(
-        sinavlar.map((sinav) =>
-        sinav.id === id ? { ...sinav, ...degisiklikler } : sinav
-    )
+async function sinavGuncelle(id, degisiklikler) {
+    const eski = sinavlar.find((s) => s.id === id);
+    if (!eski) return;
+    const yeni = { ...eski, ...degisiklikler };
+
+    // Eski hatırlatmayı iptal et
+    await hatirlatmaIptal(eski.bildirimId);
+
+    let bildirimId = null;
+    if (!yeni.tamamlandi) {
+    const dersAdi = dersBul(yeni.dersId)?.ad ?? '';
+    bildirimId = await hatirlatmaKur(yeni.baslik, dersAdi, yeni.tarih);
+    }
+
+    setSinavlar((onceki) =>
+    onceki.map((s) => (s.id === id ? { ...yeni, bildirimId: bildirimId } : s))
     );
 }
 
-function sinavSil(id) {
-    setSinavlar(sinavlar.filter((sinav) => sinav.id !== id));
+async function sinavSil(id) {
+    const sinav = sinavlar.find((s) => s.id === id);
+    if (sinav) await hatirlatmaIptal(sinav.bildirimId);
+    setSinavlar((onceki) => onceki.filter((s) => s.id !== id));
+}
+
+async function dersSil(id) {
+    const silinecekler = sinavlar.filter((s) => s.dersId === id);
+    for (const sinav of silinecekler) {
+    await hatirlatmaIptal(sinav.bildirimId);
+    }
+    setDersler((onceki) => onceki.filter((d) => d.id !== id));
+    setSinavlar((onceki) => onceki.filter((s) => s.dersId !== id));
 }
 
 return (
